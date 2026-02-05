@@ -182,6 +182,7 @@ def home():
             '/register': 'POST - Register user (2 EEG files)',
             '/authenticate': 'POST - Authenticate user (1 EEG file)',
             '/users': 'GET - List users',
+            '/delete/<user_id>': 'DELETE - Delete user',
             '/reset': 'POST - Reset database'
         }
     })
@@ -368,6 +369,22 @@ def reset():
         'success': True,
         'message': f'Database reset. Removed {count} users.'
     })
+
+@app.route('/delete/<user_id>', methods=['DELETE'])
+def delete_user(user_id):
+    """Delete user from database"""
+    global user_database
+    if user_id in user_database:
+        del user_database[user_id]
+        save_database()
+        return jsonify({
+            'success': True,
+            'message': f'User {user_id} deleted successfully'
+        })
+    else:
+        return jsonify({
+            'error': 'User not found'
+        }), 404
 
 @app.route('/test', methods=['GET'])
 def test():
