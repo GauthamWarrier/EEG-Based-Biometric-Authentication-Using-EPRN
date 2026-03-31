@@ -1,0 +1,16 @@
+Cosine similarities with Fixed Logic:
+10_1_features.npz vs 10_2_features.npz: 0.9950
+10_1_features.npz vs 10_3_features.npz: 0.9987
+10_1_features.npz vs 11_1_features.npz: 0.0483
+10_1_features.npz vs 11_2_features.npz: 0.0136
+10_1_features.npz vs 11_3_features.npz: 0.0151
+10_2_features.npz vs 10_3_features.npz: 0.9951
+10_2_features.npz vs 11_1_features.npz: 0.0642
+10_2_features.npz vs 11_2_features.npz: 0.0190
+10_2_features.npz vs 11_3_features.npz: 0.0208
+10_3_features.npz vs 11_1_features.npz: 0.0569
+10_3_features.npz vs 11_2_features.npz: 0.0187
+10_3_features.npz vs 11_3_features.npz: 0.0195
+11_1_features.npz vs 11_2_features.npz: 0.9871
+11_1_features.npz vs 11_3_features.npz: 0.9856
+11_2_features.npz vs 11_3_features.npz: 0.9995

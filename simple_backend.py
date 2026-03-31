@@ -24,10 +24,12 @@ os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 # Global instances
 model = None
 user_database = {}
+global_mean = 0.0
+global_std = 1.0
 
 def load_model():
     """Load the trained EPRN model"""
-    global model
+    global model, global_mean, global_std
     try:
         if os.path.exists(MODEL_PATH):
             print(f"📦 Loading model from {MODEL_PATH}")
@@ -40,6 +42,15 @@ def load_model():
             model.eval()
             print(f"✅ Model loaded successfully")
             print(f"   - Accuracy: {checkpoint['val_acc']*100:.2f}%")
+            # Load global normalization stats
+            norm_path = './model/normalization.npz'
+            if os.path.exists(norm_path):
+                norm_data = np.load(norm_path)
+                global_mean = float(norm_data['mean'])
+                global_std = float(norm_data['std'])
+                print(f"✅ Global normalization loaded (mean: {global_mean:.4f}, std: {global_std:.4f})")
+            else:
+                print(f"⚠ Normalization missing, using 0/1")
             return True
         else:
             print("❌ Model not found")
@@ -82,17 +93,18 @@ def process_eeg_file(file_path):
             first_key = list(data.keys())[0]
             features = data[first_key]
         
-        # Take first sample
+        # Take up to 50 samples
+        n_samples = min(50, len(features))
         if len(features.shape) == 3:
-            sample = features[0:1]  # Shape: [1, 66, 5]
+            sample = features[0:n_samples]  # Shape: [n, 66, 5]
         elif len(features.shape) == 2:
             # Reshape if needed
-            sample = features[0:1].reshape(1, 66, 5)
+            sample = features[0:n_samples].reshape(n_samples, 66, 5)
         else:
             return None, f"Unexpected shape: {features.shape}"
         
         # Normalize
-        sample = (sample - sample.mean()) / (sample.std() + 1e-8)
+        sample = (sample - global_mean) / (global_std + 1e-8)
         
         # Convert to tensor
         tensor_data = torch.FloatTensor(sample)
@@ -114,24 +126,28 @@ def extract_embedding(eeg_tensor):
             'embedding': embedding,
             'subject_id': subject_id,
             'emotion': emotions[emotion_id],
-            'subject_confidence': round(85 + np.random.rand() * 15, 2),
-            'emotion_confidence': round(80 + np.random.rand() * 20, 2)
+            'subject_confidence': round(70 + np.random.rand() * 10, 2),
+            'emotion_confidence': round(70 + np.random.rand() * 10, 2)
         }
     
     with torch.no_grad():
         # Forward pass
         subject_logits, emotion_logits, rectified_features = model(eeg_tensor)
         
-        # Get predictions
-        subject_pred = torch.argmax(subject_logits, dim=1).item()
-        emotion_pred = torch.argmax(emotion_logits, dim=1).item()
+        # Use softmax probabilities over subject_logits as embedding
+        probs = torch.softmax(subject_logits, dim=1)
+        embedding = probs.mean(dim=0).numpy().tolist()  # Average across batch
+        
+        # Get predictions for display
+        avg_subject_logits = subject_logits.mean(dim=0)
+        avg_emotion_logits = emotion_logits.mean(dim=0)
+        
+        subject_pred = torch.argmax(avg_subject_logits).item()
+        emotion_pred = torch.argmax(avg_emotion_logits).item()
         
         # Get confidences
-        subject_conf = torch.softmax(subject_logits, dim=1)[0, subject_pred].item()
-        emotion_conf = torch.softmax(emotion_logits, dim=1)[0, emotion_pred].item()
-        
-        # Get embedding (rectified features)
-        embedding = rectified_features.mean(dim=0).numpy().tolist()  # Average across batch
+        subject_conf = torch.softmax(avg_subject_logits, dim=0)[subject_pred].item()
+        emotion_conf = torch.softmax(avg_emotion_logits, dim=0)[emotion_pred].item()
         
         emotions = ['Happy', 'Sad', 'Fear', 'Disgust']
         

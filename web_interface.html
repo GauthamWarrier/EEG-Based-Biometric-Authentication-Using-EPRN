@@ -744,10 +744,7 @@
                                         <div class="text-gray-500">Username</div>
                                         <div class="font-bold">${data.username}</div>
                                     </div>
-                                    <div>
-                                        <div class="text-gray-500">File Similarity</div>
-                                        <div class="font-bold ${data.similarity_between_files >= 70 ? "text-green-600" : "text-yellow-600"}">${data.similarity_between_files}%</div>
-                                    </div>
+                                    
                                     <div>
                                         <div class="text-gray-500">Status</div>
                                         <div class="font-bold text-green-600">Enrolled</div>
@@ -758,31 +755,32 @@
                             <h4 class="font-semibold text-gray-900 mb-2 text-sm">File Analysis:</h4>
                     `;
 
-            data.file_results.forEach((result, index) => {
-              html += `
-                            <div class="bg-gray-50 rounded p-3 mb-2">
-                                <div class="font-semibold text-gray-900 mb-1">EEG File ${result.file}</div>
-                                <div class="grid grid-cols-2 gap-2 text-xs">
-                                    <div>
-                                        <span class="text-gray-500">Subject:</span>
-                                        <span class="font-bold ml-1">${result.subject_id}</span>
-                                    </div>
-                                    <div>
-                                        <span class="text-gray-500">Emotion:</span>
-                                        <span class="font-bold ml-1">${result.emotion}</span>
-                                    </div>
-                                    <div>
-                                        <span class="text-gray-500">Subj Conf:</span>
-                                        <span class="font-bold text-blue-600 ml-1">${result.subject_confidence}%</span>
-                                    </div>
-                                    <div>
-                                        <span class="text-gray-500">Emo Conf:</span>
-                                        <span class="font-bold text-purple-600 ml-1">${result.emotion_confidence}%</span>
-                                    </div>
-                                </div>
-                            </div>
-                        `;
-            });
+            // data.file_results.forEach((result, index) => {
+
+            //   html += `
+            //                 <div class="bg-gray-50 rounded p-3 mb-2">
+            //                     <div class="font-semibold text-gray-900 mb-1">EEG File ${result.file}</div>
+            //                     <div class="grid grid-cols-2 gap-2 text-xs">
+            //                         <div>
+            //                             <span class="text-gray-500">Subject:</span>
+            //                             <span class="font-bold ml-1">${result.subject_id}</span>
+            //                         </div>
+            //                         <div>
+            //                             <span class="text-gray-500">Emotion:</span>
+            //                             <span class="font-bold ml-1">${result.emotion}</span>
+            //                         </div>
+            //                         <div>
+            //                             <span class="text-gray-500">Subj Conf:</span>
+            //                             <span class="font-bold text-blue-600 ml-1">${result.subject_confidence}%</span>
+            //                         </div>
+            //                         <div>
+            //                             <span class="text-gray-500">Emo Conf:</span>
+            //                             <span class="font-bold text-purple-600 ml-1">${result.emotion_confidence}%</span>
+            //                         </div>
+            //                     </div>
+            //                 </div>
+            //             `;
+            // });
 
             html += `
                             <div class="text-xs text-gray-500 mt-2">
